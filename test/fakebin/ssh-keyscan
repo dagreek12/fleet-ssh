@@ -1,0 +1,3 @@
+#!/bin/sh
+for h; do :; done
+echo "# $h:22 SSH-2.0-x"; echo "$h ssh-ed25519 AAAAKEY"

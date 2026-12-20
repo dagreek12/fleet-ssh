@@ -1,0 +1,6 @@
+#!/bin/sh
+case "$1" in
+-l) echo "256 SHA256:print host (ED25519)";;
+-F) [ -f "$4" ] && grep -F -- "$2 " "$4";;
+-R) grep -vF -- "$2 " "$4" > "$4.new"; mv "$4.new" "$4";;
+esac

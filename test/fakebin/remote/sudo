@@ -1,0 +1,9 @@
+#!/bin/sh
+# Minimal sudo: "-S -p '' -v" checks the password, "-n" needs an earlier success.
+t="/tmp/fake-sudo-$FAKE_HOST"
+if [ "$1" = "-S" ]; then IFS= read -r p; [ "$p" = "root pw" ] && { : > "$t"; exit 0; }; echo "sudo: 1 incorrect password attempt" >&2; exit 1; fi
+shift
+[ "$1" = "-u" ] && { AS=$2; export AS; shift 2; }
+shift
+[ -f "$t" ] || { echo "sudo: a password is required" >&2; exit 1; }
+rm -f "$t"; export SUDOED=yes; exec "$@"

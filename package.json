@@ -1,0 +1,28 @@
+{
+  "name": "fleet-ssh",
+  "productName": "Fleet SSH",
+  "version": "1.2.0",
+  "description": "Run commands, scripts and file transfers on many servers at once over SSH",
+  "author": "Fleet SSH",
+  "license": "MIT",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/core.test.js test/regress.test.js test/files.test.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "electron": "^44.0.0",
+    "electron-builder": "^26.15.0"
+  },
+  "build": {
+    "appId": "local.fleet-ssh",
+    "files": ["src/**/*", "package.json"],
+    "linux": { "target": ["AppImage", "deb"], "category": "Network", "maintainer": "fleet-ssh@localhost" },
+    "mac": { "target": ["dmg"], "category": "public.app-category.developer-tools" },
+    "win": { "target": ["nsis"] }
+  }
+}

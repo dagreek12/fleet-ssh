@@ -1,0 +1,27 @@
+#!/usr/bin/env node
+// Stand-in for OpenSSH: parses the same arguments and runs the "remote" command locally.
+const { spawnSync, spawn } = require('child_process');
+const path = require('path'); const fs = require('fs');
+const a = process.argv.slice(2); const o = {}; let i = 0; let N = false; let G = false;
+if (a[0] === '-V') { console.error('OpenSSH_test'); process.exit(0); }
+if (a[0] === '-Q') { console.log('alg-one\nalg-two'); process.exit(0); }
+for (; i < a.length; i++) {
+  const x = a[i];
+  if (x === '--') { i++; break; }
+  if (x === '-o') { const [k, ...v] = a[++i].split('='); o[k] ??= v.join('='); } else if (['-F', '-W', '-L', '-R', '-D'].includes(x)) o[x] = a[++i]; else if (x === '-N') N = true; else if (x === '-G') G = true; else if (x !== '-T') { console.error('ssh: unknown option ' + x); process.exit(255); }
+}
+const host = a[i++]; const cmd = a.slice(i).join(' ');
+const real = host === 'alias' ? 'real.example' : host;
+if (G) { console.log(`user u\nhostname ${real}\nport ${o.Port || 22}`); process.exit(0); }
+if (process.env.FAKE_LOG) fs.appendFileSync(process.env.FAKE_LOG, JSON.stringify({ host, o, cmd, t: Date.now() }) + '\n');
+if (/^down/.test(host)) { console.error(`ssh: connect to host ${host} port ${o.Port || 22}: Connection refused`); process.exit(255); }
+const ask = (p) => spawnSync(process.env.SSH_ASKPASS, [p], { encoding: 'utf8' }).stdout.replace(/\n$/, '');
+if (/^pw/.test(host) || host === 'alias') {
+  const got = o.BatchMode === 'yes' ? '' : ask(`${o.User}@${real}'s password: `);
+  if (got !== `secret '"$x for ${host}`) { console.error(`${o.User}@${real}: Permission denied (password).`); process.exit(255); }
+  if (ask("u@other's password: ")) { console.error('LEAKED'); process.exit(9); }
+}
+if (N) { console.error(`Authenticated to ${host} ([1.2.3.4]:22) using "publickey".`); if (host === 'busy') { console.error('bind: Address already in use'); process.exit(255); } setInterval(() => {}, 1e6); return; }
+const env = { PATH: path.join(__dirname) + '/remote:' + process.env.PATH, HOME: process.env.FAKE_HOME || '/tmp', FAKE_HOST: host };
+const c = spawn('sh', cmd ? ['-c', cmd] : ['-s'], { env, stdio: 'inherit' });
+c.on('exit', (code, s) => process.exit(s ? 255 : code));
